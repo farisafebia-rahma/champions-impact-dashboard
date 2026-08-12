@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Champions Impact Jakarta — Dashboard — Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14171c;
+  --ink-soft:#4b5563;
+  --paper:#f5f6f8;
+  --surface:#ffffff;
+  --border:#e2e5ea;
+  --border-strong:#c9cdd3;
+  --red:#d62839;
+  --blue:#1b4f91;
+  --yellow:#f5b400;
+  --green:#2e9e5b;
+  --skyblue:#4a8fe7;
+  --grey:#c9cdd3;
+  --accent-a:#d62839;
+  --accent-b:#1b4f91;
+  --radius:10px;
+  --font-display:'Archivo Black','Arial Black',sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased;}
+body{min-height:100vh;}
+.app{max-width:1400px;margin:0 auto;padding:0 20px 60px;}
+
+/* ---------- HEADER / SCOREBOARD ---------- */
+.scoreboard{
+  margin:0 -20px 24px;
+  background:linear-gradient(100deg,var(--ink) 0%, #1d2128 55%, var(--ink) 100%);
+  color:#fff;
+  padding:22px 28px;
+  position:relative;
+  overflow:hidden;
+}
+.scoreboard::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    linear-gradient(115deg, var(--accent-a) 0%, var(--accent-a) 24%, transparent 24.5%),
+    linear-gradient(115deg, transparent 75.5%, var(--accent-b) 76%, var(--accent-b) 100%);
+  opacity:.9;
+}
+.scoreboard-inner{position:relative; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;}
+.sb-left{display:flex; flex-direction:column; gap:2px;}
+.sb-eyebrow{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; opacity:.75;}
+.sb-title{font-family:var(--font-display); font-size:clamp(22px,3.4vw,34px); line-height:1.02; letter-spacing:.01em; margin:2px 0 0;}
+.sb-tagline{font-family:var(--font-display); font-size:clamp(13px,1.6vw,17px); color:var(--yellow); letter-spacing:.06em; margin-top:2px;}
+.sb-right{display:flex; align-items:center; gap:18px;}
+.sb-countdown{text-align:center;}
+.sb-countdown .num{font-family:var(--font-display); font-size:clamp(28px,4vw,44px); line-height:.9;}
+.sb-countdown .lab{font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; opacity:.7; margin-top:4px;}
+.sb-badge{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  padding:6px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.35);
+}
+.sb-badge.master{background:var(--yellow); color:var(--ink); border-color:transparent; font-weight:700;}
+.sb-badge.viewonly{background:rgba(255,255,255,.08); color:#fff;}
+.sb-meta{font-family:var(--font-mono); font-size:11px; opacity:.65; margin-top:8px;}
+
+/* ---------- VENDOR TABS ---------- */
+.vendor-bar{display:flex; align-items:flex-end; gap:6px; margin-bottom:18px; overflow-x:auto; padding-bottom:2px;}
+.vtab{
+  position:relative; padding:10px 18px; border-radius:10px 10px 0 0; cursor:pointer;
+  background:var(--surface); border:1px solid var(--border); border-bottom:none;
+  font-family:var(--font-body); font-weight:600; font-size:13.5px; color:var(--ink-soft);
+  white-space:nowrap; transition:all .12s ease;
+}
+.vtab .vname{display:block;}
+.vtab .vcat{display:block; font-size:10.5px; font-weight:500; color:var(--ink-soft); opacity:.65; margin-top:1px;}
+.vtab.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+.vtab.active .vcat{color:#fff; opacity:.55;}
+.vtab:hover:not(.active){border-color:var(--border-strong);}
+.vtab-add{
+  padding:10px 16px; border-radius:10px 10px 0 0; cursor:pointer; background:transparent;
+  border:1px dashed var(--border-strong); color:var(--ink-soft); font-size:13px; font-weight:600;
+}
+.vtab-add:hover{background:var(--surface);}
+.vtab-rename{
+  border:none; background:transparent; font-family:inherit; font-weight:600; font-size:13.5px; color:inherit;
+  outline:none; width:100%; padding:0;
+}
+
+/* ---------- TOOLBAR ---------- */
+.toolbar{
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px 14px; margin-bottom:16px;
+}
+.toolbar-left{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+.seg{display:flex; background:var(--paper); border:1px solid var(--border); border-radius:8px; padding:3px;}
+.seg button{
+  border:none; background:transparent; padding:7px 14px; font-size:12.5px; font-weight:700;
+  font-family:var(--font-body); letter-spacing:.02em; color:var(--ink-soft); border-radius:6px; cursor:pointer;
+}
+.seg button.active{background:var(--ink); color:#fff;}
+select, .txtin{
+  font-family:var(--font-body); font-size:12.5px; padding:7px 10px; border-radius:8px;
+  border:1px solid var(--border); background:var(--paper); color:var(--ink); outline:none;
+}
+select:focus, .txtin:focus{border-color:var(--ink-soft);}
+.toolbar-right{display:flex; gap:8px; align-items:center;}
+.btn{
+  font-family:var(--font-body); font-weight:700; font-size:12.5px; padding:8px 14px; border-radius:8px;
+  border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; letter-spacing:.01em;
+}
+.btn.ghost{background:transparent; color:var(--ink);}
+.btn.danger{background:var(--red); border-color:var(--red);}
+.btn:hover{opacity:.88;}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+
+/* ---------- STATS ---------- */
+.stats{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:18px;}
+.stat{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px;}
+.stat .n{font-family:var(--font-display); font-size:22px; line-height:1;}
+.stat .l{font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-top:5px;}
+.stat.total .n{color:var(--ink);}
+.stat.delayed .n{color:var(--red);}
+.stat.todo .n{color:#a97800;}
+.stat.ongoing .n{color:var(--green);}
+.stat.upcoming .n{color:var(--blue);}
+.stat.done .n{color:var(--ink-soft);}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr);}}
+
+/* ---------- STATUS CHIP ---------- */
+.chip{display:inline-flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:10.5px; font-weight:600; letter-spacing:.03em; padding:3px 9px; border-radius:999px; text-transform:uppercase; white-space:nowrap;}
+.chip.delayed{background:var(--red); color:#fff;}
+.chip.todo{background:var(--yellow); color:var(--ink);}
+.chip.ongoing{background:var(--green); color:var(--ink);}
+.chip.upcoming{background:var(--skyblue); color:var(--ink);}
+.chip.selesai{background:var(--grey); color:var(--ink);}
+
+/* ---------- EMPTY STATE ---------- */
+.empty{
+  background:var(--surface); border:1px dashed var(--border-strong); border-radius:var(--radius);
+  padding:60px 20px; text-align:center; color:var(--ink-soft);
+}
+.empty .big{font-family:var(--font-display); font-size:18px; color:var(--ink); margin-bottom:6px;}
+.empty p{font-size:13px; max-width:420px; margin:0 auto 16px;}
+
+/* ---------- GANTT ---------- */
+.gantt-wrap{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
+.gantt-scroll{overflow-x:auto;}
+.gantt{display:grid; grid-template-columns:280px 1fr; min-width:900px;}
+.gantt-labels{border-right:1px solid var(--border);}
+.gantt-timeline{position:relative;}
+.gantt-head{position:sticky; top:0; z-index:5; background:var(--surface); border-bottom:1px solid var(--border);}
+.gantt-head-label{height:52px; display:flex; align-items:flex-end; padding:0 14px 8px; font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft);}
+.gantt-head-days{position:relative; height:52px;}
+.gh-month{position:absolute; top:0; height:24px; display:flex; align-items:center; padding-left:6px; font-family:var(--font-display); font-size:11px; color:var(--ink-soft); border-left:1px solid var(--border);}
+.gh-day{position:absolute; top:24px; height:28px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:9.5px; color:var(--ink-soft); border-left:1px solid var(--border); width:var(--daywidth);}
+.gh-day.weekend{background:rgba(0,0,0,.02);}
+.gh-day.today{color:#fff; background:var(--ink); font-weight:700;}
+
+.gantt-phase-row{grid-column:1/3; display:grid; grid-template-columns:280px 1fr;}
+.phase-label{
+  padding:9px 14px; font-family:var(--font-display); font-size:11.5px; letter-spacing:.02em;
+  background:var(--paper); border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; user-select:none;
+}
+.phase-label .cnt{font-family:var(--font-mono); font-weight:400; font-size:10px; color:var(--ink-soft);}
+.phase-track{background:var(--paper); border-top:1px solid var(--border); border-bottom:1px solid var(--border); position:relative;}
+
+.task-label{
+  padding:9px 14px 9px 22px; border-bottom:1px solid var(--border); font-size:12px; color:var(--ink);
+  display:flex; flex-direction:column; gap:2px; min-height:40px; justify-content:center; cursor:pointer;
+}
+.task-label:hover{background:var(--paper);}
+.task-label .ti{font-weight:600; line-height:1.25; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.task-label .tp{font-family:var(--font-mono); font-size:9.5px; color:var(--ink-soft); text-transform:uppercase;}
+
+.task-track{position:relative; border-bottom:1px solid var(--border); min-height:40px;}
+.gridline{position:absolute; top:0; bottom:0; border-left:1px solid var(--border); width:var(--daywidth);}
+.gridline.weekend{background:rgba(0,0,0,.02);}
+.today-line{position:absolute; top:0; bottom:0; width:2px; background:var(--red); z-index:3;}
+.gbar{
+  position:absolute; top:7px; height:26px; border-radius:6px; cursor:pointer;
+  display:flex; align-items:center; padding:0 8px; font-size:10.5px; font-weight:700; font-family:var(--font-body);
+  overflow:hidden; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.08); border:1px solid rgba(0,0,0,.08);
+}
+.gbar.delayed{background:var(--red); color:#fff;}
+.gbar.todo{background:var(--yellow); color:var(--ink);}
+.gbar.ongoing{background:var(--green); color:var(--ink);}
+.gbar.upcoming{background:var(--skyblue); color:var(--ink);}
+.gbar.selesai{background:var(--grey); color:var(--ink);}
+.gbar:hover{filter:brightness(0.95); outline:2px solid var(--ink);}
+.gbar.nodate{position:static; margin:6px 10px; display:inline-flex; opacity:.7;}
+.nodate-row{padding:8px 14px; font-size:11.5px; color:var(--ink-soft); font-style:italic;}
+
+/* ---------- KANBAN ---------- */
+.kanban{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; align-items:start;}
+@media (max-width:1100px){.kanban{grid-template-columns:repeat(2,1fr);}}
+.kcol{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); min-height:80px;}
+.kcol-head{padding:12px 14px; border-bottom:2px solid; font-family:var(--font-display); font-size:12px; display:flex; justify-content:space-between; align-items:center;}
+.kcol-head.delayed{border-color:var(--red); color:var(--red);}
+.kcol-head.todo{border-color:var(--yellow); color:#a97800;}
+.kcol-head.ongoing{border-color:var(--green); color:var(--green);}
+.kcol-head.upcoming{border-color:var(--skyblue); color:var(--blue);}
+.kcol-head.selesai{border-color:var(--grey); color:var(--ink-soft);}
+.kcol-body{padding:10px; display:flex; flex-direction:column; gap:8px; max-height:640px; overflow-y:auto;}
+.kcard{
+  background:var(--paper); border:1px solid var(--border); border-radius:8px; padding:10px 11px; cursor:pointer;
+}
+.kcard:hover{border-color:var(--border-strong);}
+.kcard .kp{font-family:var(--font-mono); font-size:9px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px;}
+.kcard .ki{font-size:12px; font-weight:600; line-height:1.3; margin-bottom:6px;}
+.kcard .kd{font-family:var(--font-mono); font-size:10px; color:var(--ink-soft); display:flex; justify-content:space-between;}
+.kcol-empty{padding:20px 14px; font-size:11.5px; color:var(--ink-soft); text-align:center;}
+
+/* ---------- MODAL ---------- */
+.overlay{position:fixed; inset:0; background:rgba(20,23,28,.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;}
+.modal{background:var(--surface); border-radius:14px; width:100%; max-width:520px; max-height:88vh; overflow-y:auto; padding:22px;}
+.modal h3{font-family:var(--font-display); font-size:17px; margin:0 0 4px;}
+.modal .msub{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; margin-bottom:16px;}
+.field{margin-bottom:12px;}
+.field label{display:block; font-size:11px; font-weight:700; color:var(--ink-soft); margin-bottom:5px; text-transform:uppercase; letter-spacing:.03em;}
+.field input, .field select, .field textarea{
+  width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--border); background:var(--paper);
+  font-family:var(--font-body); font-size:13px; outline:none;
+}
+.field textarea{resize:vertical; min-height:56px;}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.modal-actions{display:flex; justify-content:space-between; gap:8px; margin-top:18px;}
+.modal-actions .left{display:flex; gap:8px;}
+.readonly-note{
+  background:var(--paper); border:1px solid var(--border); border-radius:8px; padding:10px 12px;
+  font-size:12px; color:var(--ink-soft); margin-top:10px;
+}
+
+/* ---------- MISC ---------- */
+.footer-note{margin-top:26px; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft); text-align:center;}
+.legend{display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:11px; color:var(--ink-soft); margin-bottom:14px;}
+.legend .li{display:flex; align-items:center; gap:6px;}
+.legend .dot{width:10px; height:10px; border-radius:3px;}
+.toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:8px; font-size:12.5px; z-index:100; opacity:0; transition:opacity .25s;}
+.toast.show{opacity:1;}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scoreboard" id="scoreboard"></div>
+  <div class="vendor-bar" id="vendor-tabs"></div>
+  <div class="toolbar" id="toolbar"></div>
+  <div class="stats" id="stats"></div>
+  <div id="body-content"></div>
+  <div class="footer-note">Champions Impact Jakarta: The Rivalry Returns · Dashboard dikelola oleh Allive Creative Indonesia</div>
+</div>
+<div id="modal-root"></div>
+<script>
+window.__EDITABLE__ = true;
+window.__SEED__ = {"eventName": "CHAMPIONS IMPACT JAKARTA", "eventTagline": "THE RIVALRY RETURNS", "eventDate": "2026-10-10", "vendors": [{"id": "eo-satu8", "name": "SATU8", "category": "Event Organizer", "locked": false, "tasks": [{"id": "S8-001", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Survey GBK - Main Stadium", "logo": null, "milestones": ["SURVEY: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-002", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Survey Madya Stadion - Coaching Clinic", "logo": null, "milestones": ["SURVEY: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-003", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Survey Ritz Carlton", "logo": null, "milestones": ["SURVEY: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-004", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Offline Meeting Technical Internal Production Tim", "logo": null, "milestones": ["KICK OFFMEETING: 10 Aug–16 Aug"], "tglMulai": "2026-08-10", "tglSelesai": "2026-08-16", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-005", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Offline Meeting Technical With GBK", "logo": null, "milestones": ["KICK OFF MEETING: 24 Aug–31 Aug", "FINAL MEETING / OPSI: 02 Oct", "FINAL MEETING / OPSI: 05 Oct"], "tglMulai": "2026-08-24", "tglSelesai": "2026-10-05", "durasi": 43, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-006", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Offline Meeting Technical With Madya Stadion", "logo": null, "milestones": ["KICK OFF MEETING: 24 Aug–31 Aug", "FINAL MEETING / OPSI: 02 Oct", "FINAL MEETING / OPSI: 05 Oct"], "tglMulai": "2026-08-24", "tglSelesai": "2026-10-05", "durasi": 43, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-007", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Offline Meeting Technical With Ritz Carlton", "logo": null, "milestones": ["KICK OFF MEETING: 24 Aug–31 Aug", "FINAL MEETING / OPSI: 02 Oct", "FINAL MEETING / OPSI: 05 Oct"], "tglMulai": "2026-08-24", "tglSelesai": "2026-10-05", "durasi": 43, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-008", "fase": "1. SURVEY & MEETING", "venue": "", "item": "Hitung Kursi", "logo": null, "milestones": ["TARGET: 10 Aug–16 Aug"], "tglMulai": "2026-08-10", "tglSelesai": "2026-08-16", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-009", "fase": "2. SPONSOR", "venue": "", "item": "Sponsor Lock", "logo": null, "milestones": ["SPONSOR LOCK: 18 Sep"], "tglMulai": "2026-09-18", "tglSelesai": "2026-09-18", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-010", "fase": "3. APPROVAL DESIGN FA", "venue": "", "item": "KEY VISUAL", "logo": null, "milestones": ["LOCK KEY VISUAL: 10 Aug–16 Aug"], "tglMulai": "2026-08-10", "tglSelesai": "2026-08-16", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-011", "fase": "3. APPROVAL DESIGN FA", "venue": "", "item": "Design Overlay / Layout Venue - Technical Area - Plaza Timur - Plaza Utara - Ring Road - Locker Room - Main Stadium - Decoration - Coaching Clinic - Gala Dinner - Meet And Great", "logo": null, "milestones": ["LOCK: 10 Aug–16 Aug"], "tglMulai": "2026-08-10", "tglSelesai": "2026-08-16", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-012", "fase": "3. APPROVAL DESIGN FA", "venue": "PRESS CONFERENCE", "item": "Design Room Press Conference", "logo": null, "milestones": ["LOCK: 10 Aug–16 Aug"], "tglMulai": "2026-08-10", "tglSelesai": "2026-08-16", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-013", "fase": "3. APPROVAL DESIGN FA", "venue": "PRESS CONFERENCE", "item": "Design FA Backdrop Press Conference & Signange", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-014", "fase": "3. APPROVAL DESIGN FA", "venue": "PRESS CONFERENCE", "item": "Design FA Meja Cover Press Conference", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-015", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Booth Merchandinse Official", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-016", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Ticketing Area ( Timur & Utara )", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-017", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Information Center", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-018", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Crowd control Tenda", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-019", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Medic Tenda", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-020", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Gate Entrance ( Timur & Utara )", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-021", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Giant Map", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-022", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Photowall", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-023", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Area Loker Room 1 - 5", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-024", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Tunnel Main Stadium", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-025", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Bench Pemain", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-026", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Peletak Bola", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-027", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Podium Bola", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-028", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Hanging Brand - Main Stadium", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-029", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Banner tidur samping gawang", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-030", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Gate Tunnel", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-031", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA A Board Team (2 set)", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-032", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Backdrop doorstop Interview Player", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-033", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Entrance Flag", "logo": "LOGO ACARA", "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-034", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Design Backdrop Pintu Merah", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-035", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Design Wirstband", "logo": "MAIN SPONSOR", "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 04 Sep", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-036", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Vest Crew", "logo": "MAIN SPONSOR", "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-037", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Signage All Area GBK ( Discusion for equipment )", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 25 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-25", "durasi": 40, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-038", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Vertikal Banner", "logo": "ALL LOGO SPONSOR", "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 18 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-18", "durasi": 33, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-039", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Mesh Banner", "logo": "ALL LOGO SPONSOR", "milestones": ["START DESIGN: 17 Aug–23 Aug", "LOCK DESIGN: 18 Sep"], "tglMulai": "2026-08-17", "tglSelesai": "2026-09-18", "durasi": 33, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-040", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Gawangan Branding Technical Area", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-041", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Icon Match Battle Player", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-042", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Sticker BUS", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-043", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA ID Card", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-044", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Design Jersey", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-045", "fase": "3. APPROVAL DESIGN FA", "venue": "MATCH BATTLE", "item": "FA Corner Kick", "logo": "LOGO ACARA", "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-046", "fase": "3. APPROVAL DESIGN FA", "venue": "COACHING CLINIC", "item": "FA Photowall", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-047", "fase": "3. APPROVAL DESIGN FA", "venue": "COACHING CLINIC", "item": "FA A board ( Madya Equipment )", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-048", "fase": "3. APPROVAL DESIGN FA", "venue": "COACHING CLINIC", "item": "FA ID Card", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-049", "fase": "3. APPROVAL DESIGN FA", "venue": "COACHING CLINIC", "item": "FA Signage", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-050", "fase": "3. APPROVAL DESIGN FA", "venue": "COACHING CLINIC", "item": "FA Roll Banner Information", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-051", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Cover LED Pembesaran", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-052", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Gate Entrance", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-053", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Registration Area Gala Dinner", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-054", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Materi Multimedia Signange Digital TV", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-055", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Booth Merchandise Area Gala Dinner", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-056", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Backdrop Photowall Gala Dinner", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-057", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Backdrop Photowall Meet And Great", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-058", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Backdrop Meet And Great - Ballroom 3", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-059", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Signage Tripod", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-060", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Nomor Meja", "logo": null, "milestones": ["START DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-061", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Merchandise Tamu", "logo": "LOGO ACARA", "milestones": ["TARGET LOCK DESIGN: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-062", "fase": "3. APPROVAL DESIGN FA", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "FA Kartu Ucapan", "logo": null, "milestones": [], "tglMulai": null, "tglSelesai": null, "durasi": null, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": "Belum ada tanggal di file asli"}, {"id": "S8-063", "fase": "4. PRINTING MATERIAL", "venue": "PRESS CONFERENCE", "item": "Signange A2", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-064", "fase": "4. PRINTING MATERIAL", "venue": "PRESS CONFERENCE", "item": "Printing Cover Meja", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-065", "fase": "4. PRINTING MATERIAL", "venue": "PRESS CONFERENCE", "item": "Printing Flexy Backdrop", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-066", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy Pascia - Ticketing Area", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-067", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy Pascia - Information Center", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-068", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy - Crowd Control", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-069", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy - Medic", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-070", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy - Gate Entrance ( Plaza Timur & Utara )", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-071", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy - Giant Map", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-072", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy - Photowall", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-073", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy - Area Loker Room 1-5", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-074", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy Tunnel Main Stadium", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-075", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Sticker Bench Pemain", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-076", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Sticker Peletak Bola", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-077", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Sticker Podium Bola", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-078", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Hanging Brand", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-079", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Banner tidur samping gawang", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-080", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Sticker Gate Tunnel", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-081", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing A Board Team", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-082", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy Doorstop Interview Player", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-083", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flag Entrance", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-084", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy Gate Pintu Merah", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-085", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Print Writsband", "logo": "MAIN SPONSOR", "milestones": ["START PRODUCTION: 10 Sep", "START PRODUCTION: 24 Sep", "SERAH TERIMA KE TIM GROUND HANDLING TICKETING: 07 Oct"], "tglMulai": "2026-09-10", "tglSelesai": "2026-10-07", "durasi": 28, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-086", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Vertical Banner", "logo": null, "milestones": ["START PRODUCTION: 21 Sep", "START PRODUCTION: 24 Sep", "SERAH TERIMA KE KOPERASI GBK: 06 Oct"], "tglMulai": "2026-09-21", "tglSelesai": "2026-10-06", "durasi": 16, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-087", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Mesh Banner", "logo": null, "milestones": ["START PRODUCTION: 21 Sep", "START PRODUCTION: 24 Sep", "SERAH TERIMA KE KOPERASI GBK: 06 Oct"], "tglMulai": "2026-09-21", "tglSelesai": "2026-10-06", "durasi": 16, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-088", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flexy Gawangan Branding Technical Area", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-089", "fase": "4. PRINTING MATERIAL", "venue": "MATCH BATTLE", "item": "Printing Flag Corner Kick", "logo": "LOGO ACARA", "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-090", "fase": "4. PRINTING MATERIAL", "venue": "COACHING CLINIC", "item": "Printing Banner Flexy Photowall", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-091", "fase": "4. PRINTING MATERIAL", "venue": "COACHING CLINIC", "item": "Printing Foamboard Signage A3", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-092", "fase": "4. PRINTING MATERIAL", "venue": "COACHING CLINIC", "item": "Printing Roll Banner", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-093", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Flexy Cover LED - Pembesaran", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-094", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Flexy Gate Entrance", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-095", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Flexy Registration Area Gala Dinner", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-096", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Flexy Booth Merchandise Area Gala Dinner", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-097", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Flexy Backdrop Photowall Gala Dinner", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-098", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Flexy Backdrop Photowall Meet And Great", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-099", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Printing Backdrop Ballroom 3 Meet And Great", "logo": null, "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-10-06", "durasi": 13, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-100", "fase": "4. PRINTING MATERIAL", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Print Kartu Ucapan Merchandise", "logo": "ALL LOGO SPONSOR", "milestones": ["START PRODUCTION: 24 Sep"], "tglMulai": "2026-09-24", "tglSelesai": "2026-09-24", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-101", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Impreseriat VISA", "logo": null, "milestones": [], "tglMulai": null, "tglSelesai": null, "durasi": null, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": "Belum ada tanggal di file asli"}, {"id": "S8-102", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Izin Keramaian GBK - RCPP", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-103", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Polda Metro Jaya", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-104", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Polres", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-105", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Polsek", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-106", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Ormas", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-107", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Linkungan RT& RW", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-108", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan TNI Babinsa/Koramil", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-109", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Satpol PP", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-110", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Dinas Pariwisata", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-111", "fase": "5. LEGAL & PERIZINAN", "venue": "", "item": "Perizinan Dinas Perhubungan", "logo": null, "milestones": ["TARGET START PERIZINAN: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-10-01", "durasi": 31, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-112", "fase": "6. PRODUCTION", "venue": "PRESS CONFERENCE", "item": "Production Backdrop Press Conference & Signange", "logo": null, "milestones": ["START PRODUCTION: 28 Sep"], "tglMulai": "2026-09-28", "tglSelesai": "2026-10-06", "durasi": 9, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-113", "fase": "6. PRODUCTION", "venue": "PRESS CONFERENCE", "item": "Production Cover Meja", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-114", "fase": "6. PRODUCTION", "venue": "", "item": "Production Merchandise Press Conference", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-115", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Booth Merchandise Official", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-116", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Fascia Ticketing Area", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-117", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Fascia Information Center", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-118", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Fascia Crowd Control", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-119", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Fascia Medic", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-120", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Gate Entrance", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-121", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Giant Map", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-122", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Mini Stage (for Community )", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-123", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Photowall", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-124", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Area Loker Room 1 - 5", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-125", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Tunnel Main Stadium", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-126", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Peletak Bola", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-127", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Podium Bola", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-128", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Hanging Banner Mainstadium", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-129", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Besi Gate Tunnel", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-130", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "A Board Team (2set)", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-131", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Doorstop Interview Player", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-132", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Pintu Merah", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-133", "fase": "6. PRODUCTION", "venue": "MATCH BATTLE", "item": "Backdrop Gawangan Branding Technical Area", "logo": null, "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-134", "fase": "6. PRODUCTION", "venue": "COACHING CLINIC", "item": "Backdrop Photowall", "logo": null, "milestones": ["START PRODUCTION: 01 Oct"], "tglMulai": "2026-10-01", "tglSelesai": "2026-10-06", "durasi": 6, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-135", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Stage", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-136", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Dudukan LED", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-137", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Cover LED Pembesaran", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-138", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Tiang Meja", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-139", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Backdrop Gate Entrance", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-140", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Booth Registration Area Gala Dinner", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-141", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Backdrop Booth Merchandise Area Gala Dinner", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-142", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Backdrop Photowall Gala Dinner", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-143", "fase": "6. PRODUCTION", "venue": "MEET AND GREAT / GALA DINNER RCPP", "item": "Backdrop Ballroom 3 Meet And Great", "logo": null, "milestones": ["START PRODUCTION: 23 Sep"], "tglMulai": "2026-09-23", "tglSelesai": "2026-10-06", "durasi": 14, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-144", "fase": "6. PRODUCTION", "venue": "MERCHANDISE GALA DINNER", "item": "Samplel Merchandise", "logo": "LOGO ACARA", "milestones": ["START PRODUCTION SAMPLE: 17 Aug–23 Aug"], "tglMulai": "2026-08-17", "tglSelesai": "2026-08-23", "durasi": 7, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-145", "fase": "6. PRODUCTION", "venue": "MERCHANDISE GALA DINNER", "item": "Revisi Merchandise", "logo": "LOGO ACARA", "milestones": ["PREVIEW SAMPLE: 01 Sep"], "tglMulai": "2026-09-01", "tglSelesai": "2026-09-01", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-146", "fase": "6. PRODUCTION", "venue": "MERCHANDISE GALA DINNER", "item": "Production Merchandise 500 pac", "logo": "LOGO ACARA", "milestones": ["START PRODUCTION: 07 Sep"], "tglMulai": "2026-09-07", "tglSelesai": "2026-10-06", "durasi": 30, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-147", "fase": "6. PRODUCTION", "venue": "MERCHANDISE GALA DINNER", "item": "Barang Diterima", "logo": null, "milestones": ["Merchandise DONE: 06 Oct"], "tglMulai": "2026-10-06", "tglSelesai": "2026-10-06", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-148", "fase": "7. SETUP & SHOW", "venue": "PRESS CONFERENCE", "item": "Audio Equipment", "logo": null, "milestones": ["SETUP START 00.00 PRESS CONFERENCE TIME TBA: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-149", "fase": "7. SETUP & SHOW", "venue": "", "item": "Production List", "logo": null, "milestones": ["SETUP START 00.00 PRESS CONFERENCE TIME TBA: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-150", "fase": "7. SETUP & SHOW", "venue": "SETUP MADYA COACHING CLINIC", "item": "Audio Equipment", "logo": null, "milestones": ["SETUP COACHING CLINIC START 00.00: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-151", "fase": "7. SETUP & SHOW", "venue": "SETUP MADYA COACHING CLINIC", "item": "Electrical Engineering", "logo": null, "milestones": ["SETUP COACHING CLINIC START 00.00: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-152", "fase": "7. SETUP & SHOW", "venue": "SETUP MADYA COACHING CLINIC", "item": "Production List", "logo": null, "milestones": ["SETUP COACHING CLINIC START 00.00: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-153", "fase": "7. SETUP & SHOW", "venue": "SETUP MADYA COACHING CLINIC", "item": "Queline", "logo": null, "milestones": ["SETUP COACHING CLINIC START 00.00: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-154", "fase": "7. SETUP & SHOW", "venue": "SETUP MADYA COACHING CLINIC", "item": "Perangkat Peralatan Pertandingan Pelatihan", "logo": null, "milestones": ["SETUP COACHING CLINIC START 00.00: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-155", "fase": "7. SETUP & SHOW", "venue": "", "item": "COACHING CLINIC", "logo": null, "milestones": ["COACHING CLINIC START JAM 07.00 / 08.00 TBA: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-156", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Plasma TV Equipment", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-157", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Camera System Equipment", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-158", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Electrical Engineering", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-159", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Lighting Equipment (Gala Dinner & Meet and great)", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-160", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Audio Equipment (Gala Dinner & Meet and great)", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-161", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Multimedia Equipment", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-162", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Riging Trust", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-163", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Production List", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-164", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Generator System", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-165", "fase": "7. SETUP & SHOW", "venue": "SETUP RCPP GALA DINNER", "item": "Others Equipment ( Barstool, Queline, Black Curtain. Tent COS Etc )", "logo": null, "milestones": ["SETUP GALA DINNER & MEET AND GREAT START 00.00: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-166", "fase": "7. SETUP & SHOW", "venue": "", "item": "REHEARSAL GALA DINNER", "logo": null, "milestones": ["START REHEARSAL 10.00 WIB: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-167", "fase": "7. SETUP & SHOW", "venue": "", "item": "GALA DINNER MEET AND GREAT", "logo": null, "milestones": ["MEET AND GREAT START 16.00 GALA DINNER START 19.00: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-168", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Audio Equipment For Main Stadium", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-169", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Lighting Equipment For Main Stadium", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-170", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Broadcast Equipment", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-171", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Tent For Technical Area", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-172", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Mini Stage Ring Road", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-173", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Tent For FOH Mini Stage", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-174", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "AC Portable Setup", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-175", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Mistifan Setup", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-176", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Tent For Tenant Plaza Timur", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-177", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Tent For Tenant Plaza Utara", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-178", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Chair & Table", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-179", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Garden Chair", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-180", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Baricade / Rowing Equipment / Toilet Portable Others Equipment )", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-181", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Electrical Engineering", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-182", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Riging , Leveling", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-183", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Production List Setup", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-184", "fase": "7. SETUP & SHOW", "venue": "SETUP GBK", "item": "Perangkat Peralatan Pertandingan", "logo": null, "milestones": ["START SETUP: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-185", "fase": "7. SETUP & SHOW", "venue": "", "item": "REHEARSAL MATCH BATTLE", "logo": null, "milestones": ["Reharsal at GBK Champions Impact in Jakarta 2026, The Rivalry Returns: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-186", "fase": "7. SETUP & SHOW", "venue": "", "item": "MATCH BATTLE CHAMPIONS IMPACT - THE RIVALRY RETURNS", "logo": null, "milestones": ["MATCH BATTLE Champions Impact in Jakarta 2026, The Rivalry Returns: 10 Oct"], "tglMulai": "2026-10-10", "tglSelesai": "2026-10-10", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-187", "fase": "8. GRAPHIC MULTIMEDIA", "venue": "GRAPHIC MULTIMEDIA", "item": "Materi Visual Broadcast Match Battle", "logo": null, "milestones": ["BREAKDOWN KONTEN VISUAL: 21 Sep–25 Sep", "PREVIEW MATERI VISUAL: 28 Sep–02 Oct", "PREVIEW MATERI VISUAL: 05 Oct–09 Oct"], "tglMulai": "2026-09-21", "tglSelesai": "2026-10-09", "durasi": 19, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-188", "fase": "8. GRAPHIC MULTIMEDIA", "venue": "GRAPHIC MULTIMEDIA", "item": "Press Conference", "logo": null, "milestones": ["FINAL MATERI: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-189", "fase": "8. GRAPHIC MULTIMEDIA", "venue": "GRAPHIC MULTIMEDIA", "item": "Coaching Clinic", "logo": null, "milestones": ["FINAL MATERI: 07 Oct"], "tglMulai": "2026-10-07", "tglSelesai": "2026-10-07", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-190", "fase": "8. GRAPHIC MULTIMEDIA", "venue": "GRAPHIC MULTIMEDIA", "item": "Gala Dinner", "logo": null, "milestones": ["FINAL MATERI: 08 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-08", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-191", "fase": "8. GRAPHIC MULTIMEDIA", "venue": "GRAPHIC MULTIMEDIA", "item": "Match Battle", "logo": null, "milestones": ["FINAL MATERI: 09 Oct"], "tglMulai": "2026-10-09", "tglSelesai": "2026-10-09", "durasi": 1, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-192", "fase": "8. GRAPHIC MULTIMEDIA", "venue": "GRAPHIC MULTIMEDIA", "item": "Shooting With Player", "logo": null, "milestones": ["SHOOTING: 08 Oct–09 Oct"], "tglMulai": "2026-10-08", "tglSelesai": "2026-10-09", "durasi": 2, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": ""}, {"id": "S8-193", "fase": "9. DISMANTLE & CLOSING", "venue": "", "item": "DISMANTLE", "logo": null, "milestones": [], "tglMulai": null, "tglSelesai": null, "durasi": null, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": "Belum ada tanggal di file asli"}, {"id": "S8-194", "fase": "9. DISMANTLE & CLOSING", "venue": "", "item": "Coverage", "logo": null, "milestones": [], "tglMulai": null, "tglSelesai": null, "durasi": null, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": "Belum ada tanggal di file asli"}, {"id": "S8-195", "fase": "9. DISMANTLE & CLOSING", "venue": "", "item": "Video Highlight Summary", "logo": null, "milestones": [], "tglMulai": null, "tglSelesai": null, "durasi": null, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": "Belum ada tanggal di file asli"}, {"id": "S8-196", "fase": "9. DISMANTLE & CLOSING", "venue": "", "item": "Report BAST", "logo": null, "milestones": [], "tglMulai": null, "tglSelesai": null, "durasi": null, "status": "Belum Mulai", "pic": "", "picInternal": "", "catatan": "Belum ada tanggal di file asli"}]}, {"id": "mahaka-sport", "name": "MAHAKA SPORT", "category": "Marketing Agency", "locked": false, "tasks": []}, {"id": "ritz-carlton-pp", "name": "RITZ CARLTON PP", "category": "Accommodation", "locked": false, "tasks": []}]};
+</script>
+<script>
+/* ============ CONFIG ============ */
+const EDITABLE = window.__EDITABLE__;
+const STORAGE_KEY = "champions-impact-2026:dashboard";
+const TIMELINE_START = "2026-08-01";
+const TIMELINE_END = "2026-10-15";
+const DAY_WIDTH = 30; // px per day
+const STATUS_META = {
+  delayed: {label:"Delayed", order:0},
+  todo: {label:"To Do Now", order:1},
+  ongoing: {label:"On Going", order:2},
+  upcoming: {label:"Upcoming", order:3},
+  selesai: {label:"Selesai", order:4},
+};
+const MONTHS_ID = ["JAN","FEB","MAR","APR","MEI","JUN","JUL","AGU","SEP","OKT","NOV","DES"];
+
+let STATE = {
+  data: null,
+  activeVendor: null,
+  view: "gantt", // gantt | kanban
+  filterFase: "all",
+  filterStatus: "all",
+  filterPic: "",
+  collapsedPhases: {},
+  editingTaskId: null,
+  addingTask: false,
+  editingVendorId: null,
+  addingVendor: false,
+  confirmDeleteId: null,
+};
+
+/* ============ UTIL ============ */
+function todayISO(){ 
+  const d = new Date(); 
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function fmtDateShort(iso){
+  if(!iso) return "–";
+  const d = new Date(iso+"T00:00:00");
+  return d.getDate()+" "+MONTHS_ID[d.getMonth()];
+}
+function isWeekend(iso){
+  const d = new Date(iso+"T00:00:00").getDay();
+  return d===0 || d===6;
+}
+function uid(prefix){ return prefix+"-"+Math.random().toString(36).slice(2,9); }
+function escapeHtml(s){
+  if(s===null||s===undefined) return "";
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function toast(msg){
+  let t = document.getElementById("toast");
+  if(!t){ t = document.createElement("div"); t.id="toast"; t.className="toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ============ STATUS COMPUTE ============ */
+function computeStatus(task){
+  if(task.statusOverride && task.statusOverride !== "auto") return task.statusOverride;
+  if(task.status === "Selesai") return "selesai";
+  if(!task.tglMulai || !task.tglSelesai) return "upcoming";
+  const today = todayISO();
+  if(task.tglSelesai < today) return "delayed";
+  if(task.tglMulai <= today && today <= task.tglSelesai) return "ongoing";
+  const diff = daysBetween(today, task.tglMulai);
+  if(diff <= 3) return "todo";
+  return "upcoming";
+}
+
+/* ============ STORAGE ============ */
+async function loadData(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value){
+      STATE.data = JSON.parse(res.value);
+      return;
+    }
+  }catch(e){ /* not found yet */ }
+  STATE.data = JSON.parse(JSON.stringify(window.__SEED__));
+  if(EDITABLE){
+    await persist();
+  }
+}
+async function persist(){
+  try{
+    STATE.data.lastUpdated = new Date().toISOString();
+    await window.storage.set(STORAGE_KEY, JSON.stringify(STATE.data), true);
+  }catch(e){
+    console.error("storage set failed", e);
+    toast("Gagal menyimpan — coba lagi");
+  }
+}
+let pollTimer = null;
+function startPolling(){
+  if(EDITABLE) return; // master doesn't need to poll, it's the source of truth while open
+  pollTimer = setInterval(async ()=>{
+    try{
+      const res = await window.storage.get(STORAGE_KEY, true);
+      if(res && res.value){
+        const fresh = JSON.parse(res.value);
+        if(fresh.lastUpdated !== STATE.data.lastUpdated){
+          STATE.data = fresh;
+          if(!STATE.data.vendors.find(v=>v.id===STATE.activeVendor)) STATE.activeVendor = STATE.data.vendors[0].id;
+          render();
+        }
+      }
+    }catch(e){}
+  }, 8000);
+}
+
+/* ============ INIT ============ */
+async function init(){
+  await loadData();
+  STATE.activeVendor = STATE.data.vendors[0].id;
+  render();
+  startPolling();
+}
+
+/* ============ RENDER ROOT ============ */
+function render(){
+  renderScoreboard();
+  renderVendorTabs();
+  const vendor = getActiveVendor();
+  renderToolbar(vendor);
+  renderStats(vendor);
+  const body = document.getElementById("body-content");
+  if(!vendor || vendor.tasks.length===0){
+    body.innerHTML = renderEmptyState(vendor);
+  } else if(STATE.view==="gantt"){
+    body.innerHTML = renderGantt(vendor);
+    attachGanttEvents();
+  } else {
+    body.innerHTML = renderKanban(vendor);
+    attachKanbanEvents();
+  }
+  renderModal();
+}
+function getActiveVendor(){
+  return STATE.data.vendors.find(v=>v.id===STATE.activeVendor);
+}
+
+/* ============ SCOREBOARD ============ */
+function renderScoreboard(){
+  const el = document.getElementById("scoreboard");
+  const d = STATE.data;
+  const days = daysBetween(todayISO(), d.eventDate);
+  const countLabel = days > 0 ? "HARI MENUJU HARI-H" : (days===0 ? "HARI INI!" : "HARI SETELAH EVENT");
+  el.innerHTML = `
+    <div class="scoreboard-inner">
+      <div class="sb-left">
+        <div class="sb-eyebrow">Vendor Timeline Dashboard</div>
+        <div class="sb-title">${escapeHtml(d.eventName)}</div>
+        <div class="sb-tagline">${escapeHtml(d.eventTagline)}</div>
+        <div class="sb-meta">GBK Main Stadium &amp; Madya Stadion · Jakarta · ${fmtDateShort(d.eventDate)} 2026</div>
+      </div>
+      <div class="sb-right">
+        <div class="sb-countdown">
+          <div class="num">${Math.abs(days)}</div>
+          <div class="lab">${countLabel}</div>
+        </div>
+        <div class="sb-badge ${EDITABLE?'master':'viewonly'}">${EDITABLE? "★ Master — Editable" : "Read Only"}</div>
+      </div>
+    </div>`;
+}
+
+/* ============ VENDOR TABS ============ */
+function renderVendorTabs(){
+  const el = document.getElementById("vendor-tabs");
+  let html = STATE.data.vendors.map(v=>{
+    const active = v.id===STATE.activeVendor ? "active" : "";
+    const nameHtml = EDITABLE
+      ? `<input class="vtab-rename" data-vid="${v.id}" value="${escapeHtml(v.name)}" onclick="event.stopPropagation()" />`
+      : `<span class="vname">${escapeHtml(v.name)}</span>`;
+    return `<div class="vtab ${active}" data-vid="${v.id}" onclick="selectVendor('${v.id}')">
+      ${nameHtml}
+      <span class="vcat">${escapeHtml(v.category)}${EDITABLE?' · '+v.tasks.length+' task':''}</span>
+    </div>`;
+  }).join("");
+  if(EDITABLE){
+    html += `<div class="vtab-add" onclick="addVendor()">+ Tambah Vendor</div>`;
+  }
+  el.innerHTML = html;
+  if(EDITABLE){
+    el.querySelectorAll(".vtab-rename").forEach(inp=>{
+      inp.addEventListener("change", async (e)=>{
+        const v = STATE.data.vendors.find(x=>x.id===e.target.dataset.vid);
+        v.name = e.target.value || v.name;
+        await persist();
+        toast("Nama vendor diperbarui");
+      });
+    });
+  }
+}
+function selectVendor(id){
+  STATE.activeVendor = id;
+  STATE.filterFase = "all"; STATE.filterStatus="all"; STATE.filterPic="";
+  render();
+}
+function addVendor(){
+  STATE.addingVendor = true;
+  STATE.editingTaskId = null;
+  STATE.addingTask = false;
+  render();
+}
+async function saveVendor(){
+  const name = document.getElementById("vf-name").value.trim();
+  if(!name){ toast("Nama vendor wajib diisi"); return; }
+  const category = document.getElementById("vf-category").value.trim() || "Vendor";
+  const v = {id: uid("vendor"), name, category, locked:false, tasks:[]};
+  STATE.data.vendors.push(v);
+  STATE.activeVendor = v.id;
+  STATE.addingVendor = false;
+  await persist();
+  render();
+  toast("Vendor ditambahkan");
+}
+function vendorFormHtml(){
+  return `<div class="overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3>Tambah Vendor Baru</h3>
+      <div class="field">
+        <label>Nama Vendor</label>
+        <input id="vf-name" placeholder="mis. SATU8" />
+      </div>
+      <div class="field">
+        <label>Kategori</label>
+        <input id="vf-category" placeholder="mis. Media, Sponsor, Tenant, Merchandise" />
+      </div>
+      <div class="modal-actions">
+        <div></div>
+        <div class="left">
+          <button class="btn ghost" onclick="closeModal()">Batal</button>
+          <button class="btn" onclick="saveVendor()">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ TOOLBAR ============ */
+function renderToolbar(vendor){
+  const el = document.getElementById("toolbar");
+  const fases = vendor ? [...new Set(vendor.tasks.map(t=>t.fase).filter(Boolean))] : [];
+  el.innerHTML = `
+    <div class="toolbar-left">
+      <div class="seg">
+        <button class="${STATE.view==='gantt'?'active':''}" onclick="setView('gantt')">Gantt</button>
+        <button class="${STATE.view==='kanban'?'active':''}" onclick="setView('kanban')">Kanban</button>
+      </div>
+      <select id="f-fase" onchange="setFilter('fase', this.value)">
+        <option value="all">Semua Fase</option>
+        ${fases.map(f=>`<option value="${escapeHtml(f)}" ${STATE.filterFase===f?'selected':''}>${escapeHtml(f)}</option>`).join("")}
+      </select>
+      <select id="f-status" onchange="setFilter('status', this.value)">
+        <option value="all">Semua Status</option>
+        ${Object.entries(STATUS_META).map(([k,m])=>`<option value="${k}" ${STATE.filterStatus===k?'selected':''}>${m.label}</option>`).join("")}
+      </select>
+      <input class="txtin" placeholder="Cari PIC / item..." value="${escapeHtml(STATE.filterPic)}" oninput="setFilter('pic', this.value)" />
+    </div>
+    <div class="toolbar-right">
+      ${EDITABLE && vendor ? `<button class="btn ghost" onclick="openAddTask()">+ Tambah Task</button>` : ""}
+      ${!EDITABLE ? `<button class="btn ghost" onclick="manualRefresh()">↻ Refresh</button>` : ""}
+    </div>`;
+}
+function setView(v){ STATE.view=v; render(); }
+function setFilter(kind, val){
+  if(kind==='fase') STATE.filterFase = val;
+  if(kind==='status') STATE.filterStatus = val;
+  if(kind==='pic') STATE.filterPic = val;
+  render();
+  // restore focus to search box if typing
+  if(kind==='pic'){ const i=document.getElementById('f-'+kind); }
+}
+async function manualRefresh(){
+  await loadData();
+  render();
+  toast("Data diperbarui");
+}
+
+function filteredTasks(vendor){
+  if(!vendor) return [];
+  return vendor.tasks.filter(t=>{
+    if(STATE.filterFase!=="all" && t.fase!==STATE.filterFase) return false;
+    if(STATE.filterStatus!=="all" && computeStatus(t)!==STATE.filterStatus) return false;
+    if(STATE.filterPic){
+      const q = STATE.filterPic.toLowerCase();
+      const hay = (t.item+" "+t.pic+" "+t.picInternal).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ============ STATS ============ */
+function renderStats(vendor){
+  const el = document.getElementById("stats");
+  if(!vendor || vendor.tasks.length===0){ el.innerHTML=""; return; }
+  const tasks = vendor.tasks;
+  const counts = {delayed:0, todo:0, ongoing:0, upcoming:0, selesai:0};
+  tasks.forEach(t=> counts[computeStatus(t)]++ );
+  el.innerHTML = `
+    <div class="stat total"><div class="n">${tasks.length}</div><div class="l">Total Task</div></div>
+    <div class="stat delayed"><div class="n">${counts.delayed}</div><div class="l">Delayed</div></div>
+    <div class="stat todo"><div class="n">${counts.todo}</div><div class="l">To Do Now</div></div>
+    <div class="stat ongoing"><div class="n">${counts.ongoing}</div><div class="l">On Going</div></div>
+    <div class="stat upcoming"><div class="n">${counts.upcoming}</div><div class="l">Upcoming</div></div>
+    <div class="stat done"><div class="n">${counts.selesai}</div><div class="l">Selesai</div></div>
+  `;
+}
+
+/* ============ EMPTY STATE ============ */
+function renderEmptyState(vendor){
+  if(!vendor) return "";
+  if(EDITABLE){
+    return `<div class="empty">
+      <div class="big">Belum ada task untuk ${escapeHtml(vendor.name)}</div>
+      <p>Tambahkan task pertama untuk vendor ini, atau upload/isi timeline mereka begitu tersedia.</p>
+      <button class="btn" onclick="openAddTask()">+ Tambah Task</button>
+    </div>`;
+  }
+  return `<div class="empty">
+      <div class="big">Belum ada data timeline dari ${escapeHtml(vendor.name)}</div>
+      <p>Tim project management sedang mengumpulkan timeline dari vendor ini. Cek kembali nanti.</p>
+    </div>`;
+}
+
+/* ============ LEGEND ============ */
+function legendHtml(){
+  return `<div class="legend">
+    ${Object.entries(STATUS_META).map(([k,m])=>`<div class="li"><div class="dot" style="background:var(--${k==='delayed'?'red':k==='todo'?'yellow':k==='ongoing'?'green':k==='upcoming'?'skyblue':'grey'})"></div>${m.label}</div>`).join("")}
+    <div class="li"><div class="dot" style="background:var(--red);width:3px;height:12px;border-radius:0;"></div>Hari ini</div>
+  </div>`;
+}
+
+/* ============ GANTT ============ */
+function buildDayList(){
+  const days = [];
+  let cur = new Date(TIMELINE_START+"T00:00:00");
+  const end = new Date(TIMELINE_END+"T00:00:00");
+  while(cur<=end){
+    days.push(cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")+"-"+String(cur.getDate()).padStart(2,"0"));
+    cur.setDate(cur.getDate()+1);
+  }
+  return days;
+}
+function renderGantt(vendor){
+  const tasks = filteredTasks(vendor);
+  const days = buildDayList();
+  const totalWidth = days.length * DAY_WIDTH;
+  const today = todayISO();
+
+  // group by phase, preserve order of first appearance
+  const phaseOrder = [];
+  const byPhase = {};
+  tasks.forEach(t=>{
+    const p = t.fase || "LAINNYA";
+    if(!byPhase[p]){ byPhase[p]=[]; phaseOrder.push(p); }
+    byPhase[p].push(t);
+  });
+
+  // month header segments
+  let monthSegs = [];
+  let curMonth=null, segStart=0;
+  days.forEach((d,i)=>{
+    const m = d.slice(0,7);
+    if(m!==curMonth){
+      if(curMonth!==null) monthSegs.push({month:curMonth, start:segStart, len:i-segStart});
+      curMonth=m; segStart=i;
+    }
+  });
+  monthSegs.push({month:curMonth, start:segStart, len:days.length-segStart});
+
+  const headDays = days.map((d,i)=>{
+    const dt = new Date(d+"T00:00:00");
+    const cls = ["gh-day"];
+    if(isWeekend(d)) cls.push("weekend");
+    if(d===today) cls.push("today");
+    return `<div class="${cls.join(' ')}" style="left:${i*DAY_WIDTH}px">${dt.getDate()}</div>`;
+  }).join("");
+  const headMonths = monthSegs.map(s=>{
+    const [y,m] = s.month.split("-");
+    return `<div class="gh-month" style="left:${s.start*DAY_WIDTH}px;width:${s.len*DAY_WIDTH}px">${MONTHS_ID[parseInt(m)-1]} ${y}</div>`;
+  }).join("");
+
+  const todayOffset = days.indexOf(today);
+
+  let rowsLabelsHtml = "";
+  let rowsTracksHtml = "";
+  const nodateTasks = [];
+
+  phaseOrder.forEach(p=>{
+    const items = byPhase[p];
+    const collapsed = !!STATE.collapsedPhases[p];
+    rowsLabelsHtml += `<div class="phase-label" onclick="togglePhase('${p.replace(/'/g,"\\'")}')">
+        <span>${escapeHtml(p)}</span><span class="cnt">${items.length} ${collapsed?'▸':'▾'}</span>
+      </div>`;
+    rowsTracksHtml += `<div class="phase-track" style="width:${totalWidth}px;height:38px"></div>`;
+
+    if(!collapsed){
+      items.forEach(t=>{
+        if(!t.tglMulai || !t.tglSelesai){
+          nodateTasks.push(t);
+          return;
+        }
+        const st = computeStatus(t);
+        rowsLabelsHtml += `<div class="task-label" onclick="openEditTask('${t.id}')">
+            <span class="ti">${escapeHtml(t.item)}</span>
+            <span class="tp">${escapeHtml(t.pic||'PIC belum diisi')}</span>
+          </div>`;
+        const startIdx = days.indexOf(t.tglMulai);
+        const endIdx = days.indexOf(t.tglSelesai);
+        const left = Math.max(0,startIdx)*DAY_WIDTH;
+        const width = Math.max(1,(endIdx-Math.max(0,startIdx)+1))*DAY_WIDTH - 4;
+        let grid = "";
+        days.forEach((d,i)=>{ if(isWeekend(d)) grid += `<div class="gridline weekend" style="left:${i*DAY_WIDTH}px"></div>`; });
+        const todayLine = todayOffset>=0 ? `<div class="today-line" style="left:${todayOffset*DAY_WIDTH+DAY_WIDTH/2}px"></div>` : "";
+        rowsTracksHtml += `<div class="task-track" style="width:${totalWidth}px">
+            ${grid}${todayLine}
+            <div class="gbar ${st}" style="left:${left+2}px;width:${width}px" onclick="openEditTask('${t.id}')" title="${escapeHtml(t.item)}">
+              ${escapeHtml(t.item.length>40?t.item.slice(0,38)+'…':t.item)}
+            </div>
+          </div>`;
+      });
+    }
+  });
+
+  const nodateHtml = nodateTasks.length ? `
+    <div class="nodate-row">⚠ ${nodateTasks.length} task belum punya tanggal: ${nodateTasks.map(t=>escapeHtml(t.item)).join(", ")}</div>
+  ` : "";
+
+  return `
+    ${legendHtml()}
+    <div class="gantt-wrap">
+      <div class="gantt-scroll">
+        <div class="gantt">
+          <div class="gantt-labels">
+            <div class="gantt-head"><div class="gantt-head-label">Item Pekerjaan</div></div>
+            ${rowsLabelsHtml}
+          </div>
+          <div class="gantt-timeline">
+            <div class="gantt-head" style="width:${totalWidth}px">
+              <div class="gantt-head-days" style="width:${totalWidth}px">${headMonths}${headDays}</div>
+            </div>
+            ${rowsTracksHtml}
+          </div>
+        </div>
+      </div>
+    </div>
+    ${nodateHtml}
+  `;
+}
+function togglePhase(p){
+  STATE.collapsedPhases[p] = !STATE.collapsedPhases[p];
+  render();
+}
+function attachGanttEvents(){
+  // sync vertical scroll not needed (grid handles it); horizontal scroll is shared naturally since labels+timeline in one grid row set
+}
+
+/* ============ KANBAN ============ */
+function renderKanban(vendor){
+  const tasks = filteredTasks(vendor);
+  const cols = ["delayed","todo","ongoing","upcoming","selesai"];
+  const grouped = {}; cols.forEach(c=>grouped[c]=[]);
+  tasks.forEach(t=> grouped[computeStatus(t)].push(t) );
+
+  const colsHtml = cols.map(c=>{
+    const items = grouped[c];
+    return `<div class="kcol">
+      <div class="kcol-head ${c}"><span>${STATUS_META[c].label}</span><span>${items.length}</span></div>
+      <div class="kcol-body">
+        ${items.length ? items.map(t=>`
+          <div class="kcard" onclick="openEditTask('${t.id}')">
+            <div class="kp">${escapeHtml(t.fase)}</div>
+            <div class="ki">${escapeHtml(t.item)}</div>
+            <div class="kd"><span>${fmtDateShort(t.tglMulai)}–${fmtDateShort(t.tglSelesai)}</span><span>${escapeHtml(t.pic||'–')}</span></div>
+          </div>
+        `).join("") : `<div class="kcol-empty">Kosong</div>`}
+      </div>
+    </div>`;
+  }).join("");
+
+  return `${legendHtml()}<div class="kanban">${colsHtml}</div>`;
+}
+function attachKanbanEvents(){}
+
+/* ============ TASK MODAL (view + edit) ============ */
+function openEditTask(id){
+  STATE.editingTaskId = id;
+  STATE.addingTask = false;
+  render();
+}
+function openAddTask(){
+  STATE.addingTask = true;
+  STATE.editingTaskId = null;
+  render();
+}
+function closeModal(){
+  STATE.editingTaskId = null;
+  STATE.addingTask = false;
+  STATE.addingVendor = false;
+  STATE.confirmDeleteId = null;
+  render();
+}
+function renderModal(){
+  const root = document.getElementById("modal-root");
+  const vendor = getActiveVendor();
+  if(STATE.addingVendor){
+    root.innerHTML = vendorFormHtml();
+    return;
+  }
+  if(STATE.confirmDeleteId){
+    root.innerHTML = confirmDeleteHtml();
+    return;
+  }
+  if(STATE.addingTask && vendor){
+    root.innerHTML = taskFormHtml(null, vendor);
+    return;
+  }
+  if(STATE.editingTaskId && vendor){
+    const t = vendor.tasks.find(x=>x.id===STATE.editingTaskId);
+    if(t){ root.innerHTML = taskFormHtml(t, vendor); return; }
+  }
+  root.innerHTML = "";
+}
+function taskFormHtml(t, vendor){
+  const isNew = !t;
+  const fases = [...new Set(vendor.tasks.map(x=>x.fase).filter(Boolean))];
+  if(!EDITABLE){
+    if(!t) return "";
+    const st = computeStatus(t);
+    return `<div class="overlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <h3>${escapeHtml(t.item)}</h3>
+        <div class="msub">${escapeHtml(t.fase)}</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px">${escapeHtml(t.venue||"")}</p>
+        <div class="field-row">
+          <div class="field"><label>Mulai</label><div>${fmtDateShort(t.tglMulai)} 2026</div></div>
+          <div class="field"><label>Selesai</label><div>${fmtDateShort(t.tglSelesai)} 2026</div></div>
+        </div>
+        <div class="field"><label>Status</label><span class="chip ${st}">${STATUS_META[st].label}</span></div>
+        <div class="field"><label>PIC Vendor</label><div>${escapeHtml(t.pic||'–')}</div></div>
+        ${t.picInternal?`<div class="field"><label>PIC Internal</label><div>${escapeHtml(t.picInternal)}</div></div>`:""}
+        ${t.milestones && t.milestones.length ? `<div class="field"><label>Tahapan Kunci</label><div style="font-size:12.5px;color:var(--ink-soft)">${t.milestones.map(escapeHtml).join("<br/>")}</div></div>` : ""}
+        ${t.catatan?`<div class="field"><label>Catatan</label><div style="font-size:12.5px">${escapeHtml(t.catatan)}</div></div>`:""}
+        <div class="readonly-note">Mode lihat-saja — hubungi tim Allive Creative Indonesia untuk perubahan data.</div>
+        <div class="modal-actions"><div></div><button class="btn ghost" onclick="closeModal()">Tutup</button></div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3>${isNew? "Tambah Task Baru" : "Edit Task"}</h3>
+      <div class="msub">${escapeHtml(vendor.name)}</div>
+      <div class="field">
+        <label>Item Pekerjaan</label>
+        <input id="mf-item" value="${escapeHtml(t?t.item:'')}" placeholder="Nama task" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Fase</label>
+          <input id="mf-fase" list="fase-list" value="${escapeHtml(t?t.fase:'')}" placeholder="mis. 1. SURVEY & MEETING" />
+          <datalist id="fase-list">${fases.map(f=>`<option value="${escapeHtml(f)}">`).join("")}</datalist>
+        </div>
+        <div class="field">
+          <label>Venue / Event</label>
+          <input id="mf-venue" value="${escapeHtml(t?t.venue:'')}" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Tanggal Mulai</label><input id="mf-start" type="date" value="${t&&t.tglMulai?t.tglMulai:''}" /></div>
+        <div class="field"><label>Tanggal Selesai</label><input id="mf-end" type="date" value="${t&&t.tglSelesai?t.tglSelesai:''}" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Status</label>
+          <select id="mf-status">
+            <option value="auto" ${(!t||!t.statusOverride||t.statusOverride==='auto')?'selected':''}>Auto (dari tanggal)</option>
+            ${Object.entries(STATUS_META).map(([k,m])=>`<option value="${k}" ${t&&t.statusOverride===k?'selected':''}>${m.label} (manual)</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>PIC Vendor</label><input id="mf-pic" value="${escapeHtml(t?t.pic:'')}" /></div>
+      </div>
+      <div class="field"><label>PIC Internal (Allive)</label><input id="mf-picinternal" value="${escapeHtml(t?t.picInternal:'')}" /></div>
+      <div class="field"><label>Catatan</label><textarea id="mf-catatan">${escapeHtml(t?t.catatan:'')}</textarea></div>
+      <div class="modal-actions">
+        <div class="left">
+          ${!isNew?`<button class="btn danger" onclick="deleteTask('${t.id}')">Hapus</button>`:""}
+        </div>
+        <div class="left">
+          <button class="btn ghost" onclick="closeModal()">Batal</button>
+          <button class="btn" onclick="saveTask(${isNew?"null":`'${t.id}'`})">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+async function saveTask(id){
+  const vendor = getActiveVendor();
+  const item = document.getElementById("mf-item").value.trim();
+  if(!item){ toast("Nama task wajib diisi"); return; }
+  const fase = document.getElementById("mf-fase").value.trim() || "LAINNYA";
+  const venue = document.getElementById("mf-venue").value.trim();
+  const tglMulai = document.getElementById("mf-start").value || null;
+  const tglSelesai = document.getElementById("mf-end").value || null;
+  const statusOverride = document.getElementById("mf-status").value;
+  const pic = document.getElementById("mf-pic").value.trim();
+  const picInternal = document.getElementById("mf-picinternal").value.trim();
+  const catatan = document.getElementById("mf-catatan").value.trim();
+
+  if(id){
+    const t = vendor.tasks.find(x=>x.id===id);
+    Object.assign(t, {item, fase, venue, tglMulai, tglSelesai, statusOverride, pic, picInternal, catatan});
+  } else {
+    vendor.tasks.push({
+      id: uid("T"), fase, venue, item, logo:null, milestones:[],
+      tglMulai, tglSelesai, durasi: (tglMulai&&tglSelesai)?daysBetween(tglMulai,tglSelesai)+1:null,
+      status:"Belum Mulai", statusOverride, pic, picInternal, catatan
+    });
+  }
+  await persist();
+  closeModal();
+  toast("Task tersimpan");
+}
+function deleteTask(id){
+  STATE.confirmDeleteId = id;
+  render();
+}
+async function confirmDeleteTask(){
+  const id = STATE.confirmDeleteId;
+  if(!id) return;
+  const vendor = getActiveVendor();
+  vendor.tasks = vendor.tasks.filter(x=>x.id!==id);
+  STATE.confirmDeleteId = null;
+  await persist();
+  closeModal();
+  toast("Task dihapus");
+}
+function confirmDeleteHtml(){
+  return `<div class="overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3>Hapus Task?</h3>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 4px">Tindakan ini tidak bisa dibatalkan.</p>
+      <div class="modal-actions">
+        <div></div>
+        <div class="left">
+          <button class="btn ghost" onclick="closeModal()">Batal</button>
+          <button class="btn danger" onclick="confirmDeleteTask()">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+init();
+
+</script>
+</body>
+</html>
